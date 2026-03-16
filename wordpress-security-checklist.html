@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WordPress Security Checklist</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0d1117;
+    --bg2: #161b22;
+    --bg3: #21262d;
+    --bg4: #30363d;
+    --border: #30363d;
+    --border2: #3d444d;
+    --text: #e6edf3;
+    --text2: #8d96a0;
+    --text3: #6e7681;
+    --green: #2ea043;
+    --green-light: #3fb950;
+    --green-dim: #1a3626;
+    --green-glow: rgba(46,160,67,0.15);
+    --red: #da3633;
+    --yellow: #d29922;
+    --blue: #388bfd;
+    --accent: #58a6ff;
+    --radius: 8px;
+    --radius-lg: 12px;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  /* Header */
+  .header {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 20px 24px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header-inner {
+    max-width: 900px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .header-left { display: flex; align-items: center; gap: 12px; }
+  .logo {
+    width: 36px; height: 36px;
+    background: var(--green-dim);
+    border: 1px solid var(--green);
+    border-radius: var(--radius);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+  .header-title { font-size: 16px; font-weight: 600; color: var(--text); }
+  .header-sub { font-size: 12px; color: var(--text3); margin-top: 1px; }
+  .header-actions { display: flex; gap: 8px; }
+
+  /* Buttons */
+  .btn {
+    padding: 6px 14px;
+    border-radius: var(--radius);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    border: 1px solid var(--border2);
+    background: var(--bg3);
+    color: var(--text);
+    transition: all 0.15s;
+  }
+  .btn:hover { background: var(--bg4); border-color: var(--text3); }
+  .btn-green {
+    background: var(--green);
+    border-color: var(--green);
+    color: #fff;
+  }
+  .btn-green:hover { background: var(--green-light); border-color: var(--green-light); }
+
+  /* Main */
+  .main {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 24px;
+  }
+
+  /* Overall progress */
+  .progress-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 20px 24px;
+    margin-bottom: 24px;
+  }
+  .progress-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .progress-label { font-size: 13px; color: var(--text2); }
+  .progress-count { font-size: 24px; font-weight: 700; color: var(--text); }
+  .progress-sub { font-size: 12px; color: var(--text3); }
+  .progress-bar-wrap {
+    height: 8px;
+    background: var(--bg3);
+    border-radius: 99px;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: var(--green);
+    border-radius: 99px;
+    transition: width 0.4s ease;
+  }
+  .stats-row {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .stat-chip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--text2);
+  }
+  .stat-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+  }
+  .dot-green { background: var(--green); }
+  .dot-yellow { background: var(--yellow); }
+  .dot-red { background: var(--red); }
+
+  /* Filter bar */
+  .filter-bar {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+  .filter-btn {
+    padding: 5px 12px;
+    border-radius: 99px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    border: 1px solid var(--border2);
+    background: transparent;
+    color: var(--text2);
+    transition: all 0.15s;
+  }
+  .filter-btn:hover { color: var(--text); border-color: var(--text3); }
+  .filter-btn.active {
+    background: var(--green-dim);
+    border-color: var(--green);
+    color: var(--green-light);
+  }
+
+  /* Section */
+  .section {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    margin-bottom: 12px;
+    overflow: hidden;
+    transition: border-color 0.15s;
+  }
+  .section:hover { border-color: var(--border2); }
+  .section.complete { border-color: var(--green); }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px;
+    cursor: pointer;
+    user-select: none;
+    gap: 12px;
+  }
+  .section-header:hover { background: rgba(255,255,255,0.02); }
+  .section-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .section-icon {
+    width: 32px; height: 32px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px;
+    flex-shrink: 0;
+  }
+  .section-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .section-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .section-progress-mini {
+    font-size: 12px;
+    color: var(--text3);
+    white-space: nowrap;
+  }
+  .section-bar {
+    width: 80px;
+    height: 4px;
+    background: var(--bg3);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .section-bar-fill {
+    height: 100%;
+    background: var(--green);
+    border-radius: 99px;
+    transition: width 0.3s ease;
+  }
+  .chevron {
+    width: 16px; height: 16px;
+    color: var(--text3);
+    transition: transform 0.2s;
+    flex-shrink: 0;
+  }
+  .chevron.open { transform: rotate(180deg); }
+
+  /* Checklist items */
+  .items-wrap {
+    display: none;
+    border-top: 1px solid var(--border);
+  }
+  .items-wrap.open { display: block; }
+
+  .check-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 11px 18px;
+    border-bottom: 1px solid var(--bg3);
+    transition: background 0.1s;
+    cursor: pointer;
+  }
+  .check-item:last-child { border-bottom: none; }
+  .check-item:hover { background: rgba(255,255,255,0.02); }
+  .check-item.done { opacity: 0.55; }
+
+  .checkbox {
+    width: 18px; height: 18px;
+    border: 1.5px solid var(--border2);
+    border-radius: 4px;
+    flex-shrink: 0;
+    margin-top: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    transition: all 0.15s;
+  }
+  .checkbox.checked {
+    background: var(--green);
+    border-color: var(--green);
+  }
+  .checkbox.checked::after {
+    content: '';
+    display: block;
+    width: 5px; height: 9px;
+    border: 2px solid #fff;
+    border-top: none;
+    border-left: none;
+    transform: rotate(45deg) translateY(-1px);
+  }
+
+  .item-text {
+    font-size: 13px;
+    color: var(--text);
+    flex: 1;
+    line-height: 1.5;
+  }
+  .item-text.done-text {
+    text-decoration: line-through;
+    color: var(--text3);
+  }
+  .priority-badge {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 99px;
+    flex-shrink: 0;
+    margin-top: 2px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .p-critical {
+    background: rgba(218,54,51,0.15);
+    color: #f47067;
+    border: 1px solid rgba(218,54,51,0.3);
+  }
+  .p-high {
+    background: rgba(210,153,34,0.15);
+    color: #d29922;
+    border: 1px solid rgba(210,153,34,0.3);
+  }
+  .p-medium {
+    background: rgba(56,139,253,0.12);
+    color: #79c0ff;
+    border: 1px solid rgba(56,139,253,0.25);
+  }
+
+  /* Print styles */
+  @media print {
+    body { background: #fff; color: #000; }
+    .header { position: static; background: #fff; }
+    .btn, .filter-bar { display: none; }
+    .section { border-color: #ddd; }
+    .items-wrap { display: block !important; }
+    .section-header { cursor: default; }
+  }
+
+  @media (max-width: 600px) {
+    .main { padding: 16px; }
+    .header { padding: 16px; }
+    .section-bar { display: none; }
+    .progress-count { font-size: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-inner">
+    <div class="header-left">
+      <div class="logo">🛡</div>
+      <div>
+        <div class="header-title">WordPress Security Checklist</div>
+        <div class="header-sub">80+ checks · 14 sections · Field-tested audit</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="btn" onclick="resetAll()">Reset</button>
+      <button class="btn btn-green" onclick="window.print()">Export PDF</button>
+    </div>
+  </div>
+</div>
+
+<div class="main">
+
+  <div class="progress-card">
+    <div class="progress-top">
+      <div>
+        <div class="progress-label">Overall progress</div>
+        <div class="progress-count" id="pct">0%</div>
+      </div>
+      <div style="text-align:right">
+        <div class="progress-count" id="done-count">0/<span id="total-count">0</span></div>
+        <div class="progress-sub">checks completed</div>
+      </div>
+    </div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="main-bar" style="width:0%"></div>
+    </div>
+    <div class="stats-row">
+      <div class="stat-chip"><div class="stat-dot dot-red"></div><span id="stat-critical">0 critical</span></div>
+      <div class="stat-chip"><div class="stat-dot dot-yellow"></div><span id="stat-high">0 high</span></div>
+      <div class="stat-chip"><div class="stat-dot" style="background:var(--blue)"></div><span id="stat-medium">0 medium</span></div>
+    </div>
+  </div>
+
+  <div class="filter-bar">
+    <button class="filter-btn active" onclick="setFilter('all', this)">All</button>
+    <button class="filter-btn" onclick="setFilter('incomplete', this)">Incomplete</button>
+    <button class="filter-btn" onclick="setFilter('complete', this)">Complete</button>
+    <button class="filter-btn" onclick="setFilter('critical', this)">Critical</button>
+    <button class="filter-btn" onclick="setFilter('high', this)">High priority</button>
+    <button class="filter-btn" onclick="collapseAll()">Collapse all</button>
+    <button class="filter-btn" onclick="expandAll()">Expand all</button>
+  </div>
+
+  <div id="sections"></div>
+</div>
+
+<script>
+const SECTIONS = [
+  {
+    id: 'core',
+    icon: '⚙️',
+    name: 'WordPress Core',
+    items: [
+      { text: 'WordPress core is updated to the latest stable version', priority: 'critical' },
+      { text: 'Auto-updates are enabled for minor core releases', priority: 'high' },
+      { text: 'WordPress version is hidden from public (generator meta tag removed)', priority: 'medium' },
+      { text: 'No beta or release-candidate version is running in production', priority: 'critical' },
+      { text: 'Readme.html and license.txt are removed or inaccessible', priority: 'medium' },
+      { text: 'wp-cron.php is either disabled or protected if not used', priority: 'medium' },
+      { text: 'DISALLOW_FILE_EDIT is set to true in wp-config.php', priority: 'high' },
+      { text: 'DISALLOW_FILE_MODS is set to true if plugin/theme updates are managed externally', priority: 'medium' },
+    ]
+  },
+  {
+    id: 'plugins',
+    icon: '🔌',
+    name: 'Plugins & Themes',
+    items: [
+      { text: 'All plugins are updated to the latest version', priority: 'critical' },
+      { text: 'All themes are updated to the latest version', priority: 'high' },
+      { text: 'Inactive plugins are deactivated and deleted', priority: 'high' },
+      { text: 'Inactive themes are deleted (keep only active + one default)', priority: 'medium' },
+      { text: 'Plugins are obtained only from official sources (wordpress.org or reputable vendors)', priority: 'critical' },
+      { text: 'Nulled or cracked plugins/themes are not in use', priority: 'critical' },
+      { text: 'Plugin/theme changelogs are reviewed before updates', priority: 'medium' },
+      { text: 'A staging environment is used to test updates before production', priority: 'high' },
+      { text: 'Auto-updates are enabled for trusted plugins', priority: 'high' },
+      { text: 'Plugin count is minimized — only essential plugins are installed', priority: 'medium' },
+    ]
+  },
+  {
+    id: 'users',
+    icon: '👤',
+    name: 'User Accounts & Passwords',
+    items: [
+      { text: 'Default "admin" username is not in use', priority: 'critical' },
+      { text: 'All user passwords meet strong complexity requirements (12+ characters, mixed types)', priority: 'critical' },
+      { text: 'User accounts are reviewed — only necessary accounts exist', priority: 'high' },
+      { text: 'Users have the minimum required role (principle of least privilege)', priority: 'high' },
+      { text: 'Old or unused accounts are deleted or disabled', priority: 'high' },
+      { text: 'Default display names do not expose usernames', priority: 'medium' },
+      { text: 'Author enumeration via ?author=1 is blocked', priority: 'medium' },
+      { text: 'Shared admin accounts are not used', priority: 'high' },
+      { text: 'Application passwords are reviewed and cleaned up', priority: 'medium' },
+    ]
+  },
+  {
+    id: 'login',
+    icon: '🔐',
+    name: 'Login & Authentication',
+    items: [
+      { text: 'Two-factor authentication (2FA) is enabled for all admin accounts', priority: 'critical' },
+      { text: '2FA is enforced for all editor-level and above accounts', priority: 'high' },
+      { text: 'Login URL has been changed from the default /wp-admin or /wp-login.php', priority: 'high' },
+      { text: 'Login attempts are limited (brute force protection active)', priority: 'critical' },
+      { text: 'CAPTCHA or challenge is present on the login form', priority: 'high' },
+      { text: 'wp-login.php is restricted by IP allowlist where possible', priority: 'high' },
+      { text: 'Login error messages are generic and do not reveal valid usernames', priority: 'medium' },
+      { text: 'Remember-me session duration is set to a reasonable timeout', priority: 'medium' },
+      { text: 'XML-RPC is disabled if not required', priority: 'critical' },
+      { text: 'REST API user endpoint is restricted to prevent username enumeration', priority: 'medium' },
+    ]
+  },
+  {
+    id: 'files',
+    icon: '📁',
+    name: 'File & Directory Permissions',
+    items: [
+      { text: 'wp-config.php permissions are set to 440 or 400', priority: 'critical' },
+      { text: '.htaccess permissions are set to 444', priority: 'high' },
+      { text: 'All directories are set to 755 or more restrictive', priority: 'high' },
+      { text: 'All files are set to 644 or more restrictive', priority: 'high' },
+      { text: 'No PHP execution is allowed in the /uploads directory', priority: 'critical' },
+      { text: 'Directory listing is disabled across the entire site', priority: 'high' },
+      { text: 'wp-includes directory is protected from direct PHP access', priority: 'medium' },
+      { text: '.htaccess blocks access to sensitive files (.env, .git, etc.)', priority: 'high' },
+      { text: 'No sensitive files are left in the webroot (composer.json, package.json, etc.)', priority: 'medium' },
+    ]
+  },
+  {
+    id: 'database',
+    icon: '🗄️',
+    name: 'Database Security',
+    items: [
+      { text: 'Default "wp_" table prefix has been changed to a random prefix', priority: 'high' },
+      { text: 'Database user has only the minimum required privileges (no SUPER or FILE)', priority: 'critical' },
+      { text: 'Database is not accessible from the public internet', priority: 'critical' },
+      { text: 'A strong, unique password is used for the database user', priority: 'critical' },
+      { text: 'Database host is set to localhost or private host (not exposed externally)', priority: 'high' },
+      { text: 'Regular database backups are taken and stored offsite', priority: 'critical' },
+      { text: 'Database error messages are suppressed in production', priority: 'medium' },
+      { text: 'phpMyAdmin or database admin tools are restricted by IP or disabled', priority: 'high' },
+    ]
+  },
+  {
+    id: 'ssl',
+    icon: '🔒',
+    name: 'SSL & HTTPS',
+    items: [
+      { text: 'A valid SSL/TLS certificate is installed and active', priority: 'critical' },
+      { text: 'All HTTP traffic is redirected to HTTPS', priority: 'critical' },
+      { text: 'HSTS header is set with an appropriate max-age', priority: 'high' },
+      { text: 'Mixed content warnings are absent (all resources load over HTTPS)', priority: 'high' },
+      { text: 'SSL certificate expiry is monitored and renewed in advance', priority: 'critical' },
+      { text: 'TLS 1.0 and TLS 1.1 are disabled; TLS 1.2+ only', priority: 'high' },
+      { text: 'Secure cookie flags are set (Secure, HttpOnly, SameSite)', priority: 'high' },
+    ]
+  },
+  {
+    id: 'wpconfig',
+    icon: '⚙️',
+    name: 'wp-config.php Hardening',
+    items: [
+      { text: 'Unique authentication keys and salts are set (not default)', priority: 'critical' },
+      { text: 'WP_DEBUG is set to false in production', priority: 'critical' },
+      { text: 'WP_DEBUG_LOG and WP_DEBUG_DISPLAY are disabled in production', priority: 'high' },
+      { text: 'wp-config.php is moved one level above the webroot if possible', priority: 'medium' },
+      { text: 'FORCE_SSL_ADMIN is set to true', priority: 'high' },
+      { text: 'Database credentials are not hardcoded in version control', priority: 'critical' },
+      { text: 'wp-config.php is excluded from version control (.gitignore)', priority: 'critical' },
+    ]
+  },
+  {
+    id: 'hosting',
+    icon: '🖥️',
+    name: 'Hosting & Server',
+    items: [
+      { text: 'Server software (PHP, Nginx/Apache, MySQL) is up to date', priority: 'critical' },
+      { text: 'PHP version is 8.1 or higher (8.x recommended)', priority: 'high' },
+      { text: 'Server-level firewall (e.g., UFW) is active and configured', priority: 'high' },
+      { text: 'SSH access uses key-based authentication (not password)', priority: 'critical' },
+      { text: 'SSH root login is disabled', priority: 'critical' },
+      { text: 'Default SSH port 22 has been changed', priority: 'medium' },
+      { text: 'Server error logs are monitored', priority: 'medium' },
+      { text: 'Shared hosting: site files are isolated from other accounts', priority: 'high' },
+      { text: 'PHP open_basedir restriction is configured', priority: 'medium' },
+      { text: 'Dangerous PHP functions are disabled (exec, shell_exec, passthru, etc.)', priority: 'high' },
+    ]
+  },
+  {
+    id: 'backups',
+    icon: '💾',
+    name: 'Backups',
+    items: [
+      { text: 'Automated daily backups of both files and database are in place', priority: 'critical' },
+      { text: 'Backups are stored in a remote/offsite location (S3, Dropbox, etc.)', priority: 'critical' },
+      { text: 'Backup restoration has been tested recently', priority: 'high' },
+      { text: 'At least 30 days of backup history is retained', priority: 'high' },
+      { text: 'Backups are encrypted at rest', priority: 'medium' },
+      { text: 'Backup access credentials are stored securely (not in the site)', priority: 'high' },
+      { text: 'A pre-update snapshot/backup is taken before major changes', priority: 'high' },
+    ]
+  },
+  {
+    id: 'firewall',
+    icon: '🧱',
+    name: 'Firewall & Brute Force',
+    items: [
+      { text: 'A Web Application Firewall (WAF) is active (Cloudflare, Sucuri, Wordfence, etc.)', priority: 'critical' },
+      { text: 'WAF ruleset is updated and not in monitor-only mode', priority: 'high' },
+      { text: 'Rate limiting is applied to login, registration, and contact forms', priority: 'high' },
+      { text: 'Known malicious IP ranges are blocked at server or CDN level', priority: 'medium' },
+      { text: 'DDoS protection is in place (CDN or host-level)', priority: 'high' },
+      { text: 'Geographic blocking is configured where appropriate', priority: 'medium' },
+      { text: 'Request filtering blocks common attack patterns (SQLi, XSS, LFI)', priority: 'high' },
+    ]
+  },
+  {
+    id: 'malware',
+    icon: '🔍',
+    name: 'Malware & File Integrity',
+    items: [
+      { text: 'A malware scanner has been run within the last 30 days', priority: 'critical' },
+      { text: 'File integrity monitoring is active (compares core files to known-good checksums)', priority: 'high' },
+      { text: 'No unknown or unauthorized PHP files are present in /uploads', priority: 'critical' },
+      { text: 'Core WordPress files match the official checksums', priority: 'high' },
+      { text: 'Scheduled automatic malware scans are configured', priority: 'high' },
+      { text: 'Third-party security service (Sucuri, Wordfence, etc.) is actively scanning', priority: 'medium' },
+      { text: '.htaccess file has not been tampered with', priority: 'high' },
+    ]
+  },
+  {
+    id: 'spam',
+    icon: '💬',
+    name: 'Spam & Comments',
+    items: [
+      { text: 'Comment spam protection is active (Akismet or equivalent)', priority: 'high' },
+      { text: 'User registration CAPTCHA is in place if open registration is allowed', priority: 'high' },
+      { text: 'Comment moderation requires admin approval before publishing', priority: 'medium' },
+      { text: 'Contact and other public-facing forms have spam protection', priority: 'high' },
+      { text: 'Open user registration is disabled if not required', priority: 'critical' },
+      { text: 'Hotlinking of site images is blocked at server level', priority: 'medium' },
+    ]
+  },
+  {
+    id: 'monitoring',
+    icon: '📊',
+    name: 'Monitoring & Logging',
+    items: [
+      { text: 'An activity/audit log plugin is active and logging admin actions', priority: 'high' },
+      { text: 'Failed login attempts are logged', priority: 'high' },
+      { text: 'Uptime monitoring is configured with alerts', priority: 'high' },
+      { text: 'Security alerting is set up for suspicious file changes', priority: 'high' },
+      { text: 'Google Search Console is monitored for security warnings', priority: 'medium' },
+      { text: 'Server access logs are retained and reviewed periodically', priority: 'medium' },
+      { text: 'An incident response plan is documented and accessible', priority: 'medium' },
+      { text: 'Security audit is scheduled quarterly or after major changes', priority: 'high' },
+    ]
+  }
+];
+
+let state = {};
+let currentFilter = 'all';
+
+SECTIONS.forEach(s => {
+  s.items.forEach((item, i) => {
+    const key = s.id + '_' + i;
+    state[key] = false;
+  });
+});
+
+function getKey(sectionId, index) { return sectionId + '_' + index; }
+
+function toggle(sectionId, index) {
+  const key = getKey(sectionId, index);
+  state[key] = !state[key];
+  renderStats();
+  renderSection(sectionId);
+}
+
+function renderStats() {
+  const total = Object.keys(state).length;
+  const done = Object.values(state).filter(Boolean).length;
+  const pct = total ? Math.round((done / total) * 100) : 0;
+
+  document.getElementById('pct').textContent = pct + '%';
+  document.getElementById('done-count').textContent = done;
+  document.getElementById('total-count').textContent = total;
+  document.getElementById('main-bar').style.width = pct + '%';
+
+  let critDone = 0, critTotal = 0, highDone = 0, highTotal = 0, medDone = 0, medTotal = 0;
+  SECTIONS.forEach(s => {
+    s.items.forEach((item, i) => {
+      const isDone = state[getKey(s.id, i)];
+      if (item.priority === 'critical') { critTotal++; if (isDone) critDone++; }
+      else if (item.priority === 'high') { highTotal++; if (isDone) highDone++; }
+      else { medTotal++; if (isDone) medDone++; }
+    });
+  });
+
+  document.getElementById('stat-critical').textContent = critDone + '/' + critTotal + ' critical';
+  document.getElementById('stat-high').textContent = highDone + '/' + highTotal + ' high';
+  document.getElementById('stat-medium').textContent = medDone + '/' + medTotal + ' medium';
+}
+
+function renderSection(sectionId) {
+  const s = SECTIONS.find(x => x.id === sectionId);
+  const total = s.items.length;
+  const done = s.items.filter((item, i) => state[getKey(sectionId, i)]).length;
+  const pct = Math.round((done / total) * 100);
+
+  const card = document.getElementById('section-' + sectionId);
+  if (!card) return;
+
+  card.querySelector('.section-progress-mini').textContent = done + '/' + total;
+  card.querySelector('.section-bar-fill').style.width = pct + '%';
+  if (done === total) {
+    card.classList.add('complete');
+  } else {
+    card.classList.remove('complete');
+  }
+
+  const itemsWrap = card.querySelector('.items-wrap');
+  if (!itemsWrap) return;
+
+  s.items.forEach((item, i) => {
+    const key = getKey(sectionId, i);
+    const row = itemsWrap.querySelector('[data-key="' + key + '"]');
+    if (!row) return;
+    const cb = row.querySelector('.checkbox');
+    const txt = row.querySelector('.item-text');
+    if (state[key]) {
+      row.classList.add('done');
+      cb.classList.add('checked');
+      txt.classList.add('done-text');
+    } else {
+      row.classList.remove('done');
+      cb.classList.remove('checked');
+      txt.classList.remove('done-text');
+    }
+  });
+}
+
+function buildSections() {
+  const container = document.getElementById('sections');
+  container.innerHTML = '';
+  SECTIONS.forEach(s => {
+    const div = document.createElement('div');
+    div.className = 'section';
+    div.id = 'section-' + s.id;
+    const total = s.items.length;
+    div.innerHTML = `
+      <div class="section-header" onclick="toggleSection('${s.id}')">
+        <div class="section-left">
+          <div class="section-icon">${s.icon}</div>
+          <div class="section-name">${s.name}</div>
+        </div>
+        <div class="section-right">
+          <span class="section-progress-mini">0/${total}</span>
+          <div class="section-bar"><div class="section-bar-fill" style="width:0%"></div></div>
+          <svg class="chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 6l4 4 4-4"/>
+          </svg>
+        </div>
+      </div>
+      <div class="items-wrap">
+        ${s.items.map((item, i) => {
+          const key = getKey(s.id, i);
+          const badge = item.priority === 'critical'
+            ? '<span class="priority-badge p-critical">Critical</span>'
+            : item.priority === 'high'
+            ? '<span class="priority-badge p-high">High</span>'
+            : '<span class="priority-badge p-medium">Medium</span>';
+          return `<div class="check-item" data-key="${key}" data-priority="${item.priority}" onclick="toggle('${s.id}', ${i})">
+            <div class="checkbox"></div>
+            <div class="item-text">${item.text}</div>
+            ${badge}
+          </div>`;
+        }).join('')}
+      </div>
+    `;
+    container.appendChild(div);
+  });
+}
+
+function toggleSection(sectionId) {
+  const card = document.getElementById('section-' + sectionId);
+  const wrap = card.querySelector('.items-wrap');
+  const chevron = card.querySelector('.chevron');
+  const isOpen = wrap.classList.contains('open');
+  wrap.classList.toggle('open', !isOpen);
+  chevron.classList.toggle('open', !isOpen);
+}
+
+function expandAll() {
+  SECTIONS.forEach(s => {
+    const card = document.getElementById('section-' + s.id);
+    if (card) {
+      card.querySelector('.items-wrap').classList.add('open');
+      card.querySelector('.chevron').classList.add('open');
+    }
+  });
+}
+
+function collapseAll() {
+  SECTIONS.forEach(s => {
+    const card = document.getElementById('section-' + s.id);
+    if (card) {
+      card.querySelector('.items-wrap').classList.remove('open');
+      card.querySelector('.chevron').classList.remove('open');
+    }
+  });
+}
+
+function setFilter(filter, btn) {
+  currentFilter = filter;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  applyFilter();
+}
+
+function applyFilter() {
+  SECTIONS.forEach(s => {
+    const card = document.getElementById('section-' + s.id);
+    if (!card) return;
+    const items = card.querySelectorAll('.check-item');
+    let visible = 0;
+    items.forEach(item => {
+      const key = item.dataset.key;
+      const isDone = state[key];
+      const priority = item.dataset.priority;
+      let show = true;
+      if (currentFilter === 'complete') show = isDone;
+      else if (currentFilter === 'incomplete') show = !isDone;
+      else if (currentFilter === 'critical') show = priority === 'critical';
+      else if (currentFilter === 'high') show = priority === 'critical' || priority === 'high';
+      item.style.display = show ? '' : 'none';
+      if (show) visible++;
+    });
+    card.style.display = visible === 0 ? 'none' : '';
+  });
+}
+
+function resetAll() {
+  if (!confirm('Reset all checks? This cannot be undone.')) return;
+  Object.keys(state).forEach(k => state[k] = false);
+  renderStats();
+  SECTIONS.forEach(s => renderSection(s.id));
+}
+
+buildSections();
+renderStats();
+SECTIONS.forEach(s => renderSection(s.id));
+// Open first section by default
+toggleSection(SECTIONS[0].id);
+</script>
+</body>
+</html>
